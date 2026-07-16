@@ -5,9 +5,85 @@ const modal = document.querySelector('#person-modal')
 const editButton = document.querySelector('#edit-profile')
 const addButton = document.querySelector('#add-person')
 const modalContent = document.querySelector('#modal-content')
+const offlineBanner = document.querySelector('#offline-banner')
+const ACTION_QUEUE_KEY = 'people-directory-pending-actions'
 let people = []
 let currentPerson = null
 let mode = 'view'
+
+function getPendingActions() {
+  const raw = localStorage.getItem(ACTION_QUEUE_KEY)
+  return raw ? JSON.parse(raw) : []
+}
+
+function savePendingActions(actions) {
+  localStorage.setItem(ACTION_QUEUE_KEY, JSON.stringify(actions))
+}
+
+function queueAction(action) {
+  const actions = getPendingActions()
+  actions.push(action)
+  savePendingActions(actions)
+  updateOfflineStatus()
+}
+
+async function syncPendingActions() {
+  if (!navigator.onLine) return
+  const queue = getPendingActions()
+  if (!queue.length) return
+
+  const remaining = []
+  const idMap = {}
+
+  for (const action of queue) {
+    try {
+      if (action.type === 'update' && idMap[action.id]) {
+        action.id = idMap[action.id]
+      }
+
+      if (action.type === 'create') {
+        const response = await fetch('/api/people', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(action.data),
+        })
+        if (!response.ok) throw new Error('Create failed')
+        const serverPerson = await response.json()
+        people = people.map((person) => person.id === action.tempId ? serverPerson : person)
+        if (currentPerson?.id === action.tempId) {
+          currentPerson = serverPerson
+        }
+        idMap[action.tempId] = serverPerson.id
+
+        queue.forEach((queuedAction) => {
+          if (queuedAction.type === 'update' && queuedAction.id === action.tempId) {
+            queuedAction.id = serverPerson.id
+          }
+        })
+      } else if (action.type === 'update') {
+        const response = await fetch(`/api/people/${action.id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(action.data),
+        })
+        if (!response.ok) throw new Error('Update failed')
+        const serverPerson = await response.json()
+        people = people.map((person) => person.id === action.id ? serverPerson : person)
+        if (currentPerson?.id === action.id) {
+          currentPerson = serverPerson
+        }
+      }
+    } catch (error) {
+      remaining.push(action)
+    }
+  }
+
+  savePendingActions(remaining)
+  updateOfflineStatus()
+  if (!remaining.length) {
+    loadPeople()
+  }
+}
 
 function getPhotoSrc(person) {
   return person?.photo || '/images/placeholder.svg'
@@ -108,21 +184,36 @@ function enterEditMode() {
       photo: form.elements.photo.value.trim() || getPhotoSrc(currentPerson),
     }
 
-    const response = await fetch(`/api/people/${currentPerson.id}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(updatedPerson),
-    })
+    try {
+      const response = await fetch(`/api/people/${currentPerson.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updatedPerson),
+      })
 
-    if (response.ok) {
-      const savedPerson = await response.json()
-      people = people.map((person) => person.id === savedPerson.id ? savedPerson : person)
-      currentPerson = savedPerson
+      if (response.ok) {
+        const savedPerson = await response.json()
+        people = people.map((person) => person.id === savedPerson.id ? savedPerson : person)
+        currentPerson = savedPerson
+        mode = 'view'
+        modalContent.innerHTML = renderDetails(savedPerson)
+        document.querySelector('#modal-name').textContent = savedPerson.name
+        document.querySelector('#modal-photo').src = getPhotoSrc(savedPerson)
+        document.querySelector('#modal-photo').alt = `${savedPerson.name}'s profile photo`
+        render()
+        return
+      }
+
+      throw new Error('Network update failed')
+    } catch (error) {
+      queueAction({ type: 'update', id: currentPerson.id, data: updatedPerson })
+      people = people.map((person) => person.id === currentPerson.id ? { ...updatedPerson, offline: true } : person)
+      currentPerson = { ...updatedPerson, offline: true }
       mode = 'view'
-      modalContent.innerHTML = renderDetails(savedPerson)
-      document.querySelector('#modal-name').textContent = savedPerson.name
-      document.querySelector('#modal-photo').src = getPhotoSrc(savedPerson)
-      document.querySelector('#modal-photo').alt = `${savedPerson.name}'s profile photo`
+      modalContent.innerHTML = renderDetails(currentPerson)
+      document.querySelector('#modal-name').textContent = currentPerson.name
+      document.querySelector('#modal-photo').src = getPhotoSrc(currentPerson)
+      document.querySelector('#modal-photo').alt = `${currentPerson.name}'s profile photo`
       render()
     }
   })
@@ -173,21 +264,44 @@ function openCreateModal() {
       photo: form.elements.photo.value.trim() || '/images/placeholder.svg',
     }
 
-    const response = await fetch('/api/people', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(newPerson),
-    })
+    try {
+      const response = await fetch('/api/people', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newPerson),
+      })
 
-    if (response.ok) {
-      const createdPerson = await response.json()
-      people = [...people, createdPerson]
-      currentPerson = createdPerson
+      if (response.ok) {
+        const createdPerson = await response.json()
+        people = [...people, createdPerson]
+        currentPerson = createdPerson
+        mode = 'view'
+        document.querySelector('#modal-photo').src = getPhotoSrc(createdPerson)
+        document.querySelector('#modal-photo').alt = `${createdPerson.name}'s profile photo`
+        document.querySelector('#modal-name').textContent = createdPerson.name
+        modalContent.innerHTML = renderDetails(createdPerson)
+        editButton.style.display = 'inline-flex'
+        render()
+        return
+      }
+
+      throw new Error('Network create failed')
+    } catch (error) {
+      const tempId = Date.now()
+      const offlinePerson = {
+        ...newPerson,
+        id: tempId,
+        photo: newPerson.photo,
+        offline: true,
+      }
+      people = [...people, offlinePerson]
+      queueAction({ type: 'create', tempId, data: newPerson })
+      currentPerson = offlinePerson
       mode = 'view'
-      document.querySelector('#modal-photo').src = getPhotoSrc(createdPerson)
-      document.querySelector('#modal-photo').alt = `${createdPerson.name}'s profile photo`
-      document.querySelector('#modal-name').textContent = createdPerson.name
-      modalContent.innerHTML = renderDetails(createdPerson)
+      document.querySelector('#modal-photo').src = getPhotoSrc(offlinePerson)
+      document.querySelector('#modal-photo').alt = `${offlinePerson.name}'s profile photo`
+      document.querySelector('#modal-name').textContent = offlinePerson.name
+      modalContent.innerHTML = renderDetails(offlinePerson)
       editButton.style.display = 'inline-flex'
       render()
     }
@@ -217,6 +331,27 @@ function render() {
   })
 }
 
+function updateOfflineStatus() {
+  const isOffline = !navigator.onLine
+  const pendingCount = getPendingActions().length
+  offlineBanner.hidden = !isOffline && !pendingCount
+  const bannerText = document.querySelector('#offline-text')
+  if (bannerText) {
+    if (isOffline) {
+      bannerText.textContent = 'You are offline. Changes will sync when you reconnect.'
+    } else if (pendingCount) {
+      bannerText.textContent = `${pendingCount} pending change${pendingCount === 1 ? '' : 's'} waiting to sync.`
+    }
+  }
+}
+
+window.addEventListener('online', async () => {
+  await syncPendingActions()
+  updateOfflineStatus()
+})
+window.addEventListener('offline', updateOfflineStatus)
+updateOfflineStatus()
+
 document.querySelector('#close-modal').addEventListener('click', () => {
   mode = 'view'
   modal.close()
@@ -230,35 +365,71 @@ modal.addEventListener('click', (event) => {
     modal.close()
   }
 })
-fetch('/api/people')
-  .then((response) => response.json())
-  .then((data) => {
+async function getCachedPeople() {
+  const cachedApi = await caches.match('/api/people')
+  if (cachedApi) {
+    return cachedApi.json()
+  }
+
+  const cachedFallback = await caches.match('/data/people.json')
+  if (cachedFallback) {
+    return cachedFallback.json()
+  }
+
+  return null
+}
+
+async function loadPeople() {
+  if (!navigator.onLine) {
+    const data = await getCachedPeople()
+    if (data) {
+      people = data
+      render()
+      return
+    }
+    results.innerHTML = '<p class="empty">Offline and no cached people data found.</p>'
+    return
+  }
+
+  try {
+    const response = await fetch('/api/people')
+    const data = await response.json()
     people = data
     render()
-  })
-  .catch(() => {
-    caches.match('/api/people').then((cached) => {
-      if (cached) {
-        cached.json().then((data) => {
-          people = data
-          render()
-        })
-      } else {
-        results.innerHTML = '<p class="empty">Offline and no cached people data found.</p>'
-      }
+  } catch (error) {
+    const data = await getCachedPeople()
+    if (data) {
+      people = data
+      render()
+      return
+    }
+    results.innerHTML = '<p class="empty">Offline and no cached people data found.</p>'
+  }
+}
+
+async function initApp() {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/service-worker.js').catch((err) => {
+        console.warn('Service worker registration failed:', err)
+      })
     })
-  })
+
+    navigator.serviceWorker.ready
+      .then(async () => {
+        await syncPendingActions()
+        updateOfflineStatus()
+      })
+      .catch(() => {})
+  }
+
+  await loadPeople()
+}
+
+initApp()
 
 let deferredPrompt = null
 const installButton = document.querySelector('#install-app')
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/service-worker.js').catch((err) => {
-      console.warn('Service worker registration failed:', err)
-    })
-  })
-}
 
 window.addEventListener('beforeinstallprompt', (event) => {
   event.preventDefault()

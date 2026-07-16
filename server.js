@@ -107,4 +107,6 @@ createServer(async (request, response) => {
   } catch {
     send(response, 404, 'Page not found')
   }
-}).listen(3001, () => console.log('People Directory running at http://localhost:3001'))
+})
+const port = process.env.PORT || 3001
+server.listen(port, () => console.log(`People Directory running at http://localhost:${port}`))
