@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#2a3d5b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="People Directory" />
+    <link rel="apple-touch-icon" href="/images/placeholder.svg" />
+    <link rel="icon" href="/images/placeholder.svg" />
+    <title>People Directory</title>
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Private directory</p>
+          <h1>People Directory</h1>
+          <p class="intro">A modern, executive directory designed for fast lookups and elegant profile management.</p>
+        </div>
+      </header>
+
+      <section class="search-panel">
+        <div class="panel-actions">
+          <label class="search-label" for="search">Search by name</label>
+          <div class="button-row">
+            <button id="install-app" class="secondary-btn" type="button" style="display: none;">Install app</button>
+            <button id="add-person" class="secondary-btn" type="button">Add new person</button>
+          </div>
+        </div>
+        <div class="search-input-wrap">
+          <input id="search" type="search" placeholder="Try: Ana Reyes" autocomplete="off" />
+        </div>
+        <p id="result-count" aria-live="polite"></p>
+        <section id="results" class="results" aria-label="Search results"></section>
+      </section>
+    </div>
+
+    <dialog id="person-modal">
+      <button id="close-modal" class="close" aria-label="Close">&times;</button>
+      <div class="modal-photo-wrap">
+        <img id="modal-photo" alt="" />
+      </div>
+      <div class="modal-body">
+        <p class="eyebrow">Directory record</p>
+        <div class="modal-head">
+          <h2 id="modal-name"></h2>
+          <button id="edit-profile" class="secondary-btn" type="button">Edit profile</button>
+        </div>
+        <div id="modal-content"></div>
+      </div>
+    </dialog>
+    <script src="/app.js"></script>
+  </body>
+</html>

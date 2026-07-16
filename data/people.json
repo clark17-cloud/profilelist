@@ -1,0 +1,162 @@
+[
+  {
+    "id": 1,
+    "name": "Ana Reyes",
+    "number": "+63 917 555 0101",
+    "address": "Makati City, Metro Manila",
+    "email": "ana.reyes@example.com",
+    "photo": "/images/ana.svg"
+  },
+  {
+    "id": 2,
+    "name": "Miguel Santos",
+    "number": "+63 918 555 0102",
+    "address": "Quezon City, Metro Manila",
+    "email": "miguel.santos@example.com",
+    "photo": "/images/miguel.svg"
+  },
+  {
+    "id": 3,
+    "name": "Carla Cruz",
+    "number": "+63 919 555 0103",
+    "address": "Cebu City, Cebu",
+    "email": "carla.cruz@example.com",
+    "photo": "/images/carla.svg"
+  },
+  {
+    "id": 4,
+    "name": "Rafael Delacruz",
+    "number": "+63 917 732 2244",
+    "address": "Taguig City, Metro Manila",
+    "email": "rafael.delacruz@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 5,
+    "name": "Mayumi Tan",
+    "number": "+63 918 842 3311",
+    "address": "Iloilo City, Western Visayas",
+    "email": "mayumi.tan@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 6,
+    "name": "Noel Rivera",
+    "number": "+63 919 181 2277",
+    "address": "Davao City, Davao Region",
+    "email": "noel.rivera@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 7,
+    "name": "Jasmine Kho",
+    "number": "+63 917 448 9900",
+    "address": "San Juan, Metro Manila",
+    "email": "jasmine.kho@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 8,
+    "name": "Arvin Lopez",
+    "number": "+63 918 662 5599",
+    "address": "Mandaue City, Cebu",
+    "email": "arvin.lopez@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 9,
+    "name": "Liza Bautista",
+    "number": "+63 919 221 7744",
+    "address": "Bacolod City, Negros Occidental",
+    "email": "liza.bautista@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 10,
+    "name": "David Alonzo",
+    "number": "+63 917 994 3388",
+    "address": "Pasig City, Metro Manila",
+    "email": "david.alonzo@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 11,
+    "name": "Nina Velasco",
+    "number": "+63 918 557 1122",
+    "address": "Baguio City, Cordillera",
+    "email": "nina.velasco@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 12,
+    "name": "Sebastian Cruz",
+    "number": "+63 917 324 6677",
+    "address": "Mandaluyong, Metro Manila",
+    "email": "sebastian.cruz@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 13,
+    "name": "Isabel Dela Torre",
+    "number": "+63 918 667 4488",
+    "address": "Caloocan, Metro Manila",
+    "email": "isabel.delatorre@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 14,
+    "name": "Hana Morales",
+    "number": "+63 917 225 9988",
+    "address": "Iligan City, Northern Mindanao",
+    "email": "hana.morales@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 15,
+    "name": "Brian Mendoza",
+    "number": "+63 918 704 3322",
+    "address": "Cagayan de Oro, Northern Mindanao",
+    "email": "brian.mendoza@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 16,
+    "name": "Paula Santos",
+    "number": "+63 919 444 8800",
+    "address": "Bacolod City, Negros Occidental",
+    "email": "paula.santos@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 17,
+    "name": "Ricardo Esteban",
+    "number": "+63 917 560 2233",
+    "address": "Antipolo, Rizal",
+    "email": "ricardo.esteban@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 18,
+    "name": "Gloria Mercado",
+    "number": "+63 918 771 3399",
+    "address": "Iloilo City, Western Visayas",
+    "email": "gloria.mercado@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 19,
+    "name": "Anton Villanueva",
+    "number": "+63 919 886 7711",
+    "address": "Cebu City, Cebu",
+    "email": "anton.villanueva@example.com",
+    "photo": "/images/placeholder.svg"
+  },
+  {
+    "id": 20,
+    "name": "Tanya Suarez",
+    "number": "+63 917 331 5500",
+    "address": "Mandaluyong, Metro Manila",
+    "email": "tanya.suarez@example.com",
+    "photo": "/images/placeholder.svg"
+  }
+]
